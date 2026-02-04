@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model adminlogin {
+  id              Int       @id @default(autoincrement())
+  username        String    @unique(map: "username") @db.VarChar(150)
+  email           String    @unique(map: "email") @db.VarChar(255)
+  password        String    @db.VarChar(255)
+  is_active       Boolean?  @default(true)
+  created_at      DateTime? @default(now()) @db.Timestamp(0)
+  updated_at      DateTime? @default(now()) @db.Timestamp(0)
+  last_login      DateTime? @db.Timestamp(0)
+  failed_attempts Int?      @default(0)
+  locked_until    DateTime? @db.Timestamp(0)
+}
+
+model airlines {
+  id           Int      @id @default(autoincrement())
+  Airline_Code String?  @db.VarChar(10)
+  Airline_Name String?  @db.VarChar(100)
+  Logo_Path    String?  @db.VarChar(255)
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now()) @db.DateTime(0)
+  updated_at   DateTime @default(now()) @db.DateTime(0)
+}
+
+model booking {
+  id                 Int       @id @default(autoincrement())
+  bookingReference   String    @unique(map: "bookingReference") @db.VarChar(100)
+  userId             Int
+  fullName           String    @db.VarChar(100)
+  email              String    @db.VarChar(100)
+  phone              String?   @db.VarChar(20)
+  passportNumber     String?   @db.VarChar(50)
+  passportExpiryDate DateTime  @db.Date
+  dateOfBirth        DateTime? @db.Date
+  gender             String?   @db.VarChar(10)
+  airline            String    @db.VarChar(100)
+  flightNumber       String    @db.VarChar(50)
+  departureCity      String    @db.VarChar(100)
+  arrivalCity        String    @db.VarChar(100)
+  departureAirport   String    @db.VarChar(100)
+  arrivalAirport     String    @db.VarChar(100)
+  departureTime      DateTime  @db.DateTime(0)
+  arrivalTime        DateTime  @db.DateTime(0)
+  travelClass        String    @db.VarChar(50)
+  seatNumber         String?   @db.VarChar(20)
+  price              Decimal   @db.Decimal(10, 2)
+  currency           String?   @default("INR") @db.VarChar(10)
+  paymentStatus      String?   @default("PENDING") @db.VarChar(20)
+  paymentMethod      String?   @db.VarChar(50)
+  status             String?   @default("PENDING") @db.VarChar(20)
+  stops              Int       @default(0)
+  firstStop          String?   @db.VarChar(100)
+  secondStop         String?   @db.VarChar(100)
+  createdAt          DateTime? @default(now()) @db.DateTime(0)
+  updatedAt          DateTime  @default(now()) @db.DateTime(0)
+  departureHH        Int
+  departureMM        Int
+  arrivalHH          Int
+  arrivalMM          Int
+  durationHH         Int
+  durationMM         Int
+  passengerType      String    @default("Adult") @db.VarChar(50)
+  layoverHH          Int?
+  layoverMM          Int?
+  users              users     @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_booking_user")
+
+  @@index([userId], map: "Booking_userId_fkey")
+}
+
+model cities {
+  id           Int      @id @default(autoincrement())
+  city_name    String   @db.VarChar(100)
+  airport_code String   @db.VarChar(10)
+  country      String   @db.VarChar(100)
+  timezone     String   @db.VarChar(50)
+  created_at   DateTime @default(now()) @db.DateTime(0)
+  updated_at   DateTime @default(now()) @db.DateTime(0)
+}
+
+model flight_details {
+  id                           Int                           @id @default(autoincrement())
+  ReferenceNum                 String?                       @unique(map: "ReferenceNum") @db.VarChar(20)
+  AirLines_RequestNum          String?                       @db.VarChar(50)
+  Trip_Type                    flight_details_Trip_Type?     @default(OneWay)
+  Booking_Date                 DateTime?                     @db.Date
+  From_City                    String?                       @db.VarChar(100)
+  To_City                      String?                       @db.VarChar(100)
+  Dep_Date                     DateTime?                     @db.Date
+  Dep_HH                       Int?                          @db.TinyInt
+  Dep_MM                       Int?                          @db.TinyInt
+  Tik_Number                   String?                       @db.VarChar(50)
+  Air_PNR                      String?                       @db.VarChar(50)
+  Flight_Class                 String?                       @db.VarChar(20)
+  From_Terminal                String?                       @db.VarChar(80)
+  To_Terminal                  String?                       @db.VarChar(80)
+  Arrival_Date                 DateTime?                     @db.Date
+  Arrival_HH                   Int?                          @db.TinyInt
+  Arrival_MM                   Int?                          @db.TinyInt
+  Flight_Type                  flight_details_Flight_Type?   @default(Domestic)
+  Adult                        Int?                          @default(0) @db.TinyInt
+  Child                        Int?                          @default(0) @db.TinyInt
+  Infants                      Int?                          @default(0) @db.TinyInt
+  Chk_Student                  flight_details_Chk_Student?   @default(No)
+  Booking_Status               String                        @default("PENDING") @db.VarChar(50)
+  Airline_Code                 String?                       @db.VarChar(10)
+  Flight_Number_Outbond        String?                       @db.VarChar(20)
+  Flight_Name                  String?                       @db.VarChar(100)
+  Flight_Number                String?                       @db.VarChar(50)
+  Checked_In_Baggage           String?                       @db.VarChar(20)
+  Cabin_Baggage                String?                       @db.VarChar(20)
+  Seat_Number                  String?                       @db.VarChar(10)
+  Class_Number                 String?                       @db.VarChar(10)
+  Refund_Status                flight_details_Refund_Status? @default(Refundable)
+  Adult_Fare                   Decimal?                      @db.Decimal(10, 2)
+  Adult_Ticket_Tax             Decimal?                      @db.Decimal(10, 2)
+  Adult_Fare_GST               Decimal?                      @db.Decimal(10, 2)
+  Adult_Fare_Service_Charge    Decimal?                      @db.Decimal(10, 2)
+  Adult_GST_OnService          Decimal?                      @db.Decimal(10, 2)
+  Adult_Fare_Total             Decimal?                      @db.Decimal(10, 2)
+  Children_Fare                Decimal?                      @db.Decimal(10, 2)
+  Children_Ticket_Tax          Decimal?                      @db.Decimal(10, 2)
+  Children_Fare_GST            Decimal?                      @db.Decimal(10, 2)
+  Children_Fare_Service_Charge Decimal?                      @db.Decimal(10, 2)
+  Children_GST_OnService       Decimal?                      @db.Decimal(10, 2)
+  Children_Fare_Total          Decimal?                      @db.Decimal(10, 2)
+  Infants_Fare                 Decimal?                      @db.Decimal(10, 2)
+  Infants_Ticket_Tax           Decimal?                      @db.Decimal(10, 2)
+  Infants_Fare_GST             Decimal?                      @db.Decimal(10, 2)
+  Infants_Fare_Service_Charge  Decimal?                      @db.Decimal(10, 2)
+  Infants_GST_OnService        Decimal?                      @db.Decimal(10, 2)
+  Infants_Fare_Total           Decimal?                      @db.Decimal(10, 2)
+  created_at                   DateTime?                     @default(now()) @db.Timestamp(0)
+  stops                        Int?
+  layovers                     DateTime?                     @db.Time(0)
+  updatedAt                    DateTime?                     @default(now()) @db.DateTime(0)
+  Agent_Booking_Status         String                        @default("PENDING") @db.VarChar(50)
+  Duration_HH                  Int
+  Duration_MM                  Int
+  Delete_Flag                  Boolean                       @default(false)
+  flight_segments              flight_segments[]
+}
+
+model flight_segments {
+  id             Int             @id @default(autoincrement())
+  reference_num  String?         @db.VarChar(20)
+  segment_order  Int?
+  from_city      String?         @db.VarChar(100)
+  to_city        String?         @db.VarChar(100)
+  dep_date       DateTime?       @db.Date
+  dep_hh         Int?            @db.TinyInt
+  dep_mm         Int?            @db.TinyInt
+  arr_date       DateTime?       @db.Date
+  arr_hh         Int?            @db.TinyInt
+  arr_mm         Int?            @db.TinyInt
+  terminal_from  String?         @db.VarChar(80)
+  terminal_to    String?         @db.VarChar(80)
+  flight_number  String?         @db.VarChar(50)
+  airline_code   String?         @db.VarChar(10)
+  class          String?         @db.VarChar(20)
+  Duration_HH    Int
+  Duration_MM    Int
+  Layover_MM     Int
+  Layover_HH     Int
+  updatedAt      DateTime?       @default(now()) @db.DateTime(0)
+  createdAt      DateTime        @default(now()) @db.Timestamp(0)
+  flight_details flight_details? @relation(fields: [reference_num], references: [ReferenceNum], onDelete: Cascade, onUpdate: Restrict, map: "flight_segments_ibfk_1")
+
+  @@index([reference_num], map: "reference_num_idx")
+}
+
+model users {
+  id                  Int         @id @default(autoincrement())
+  fullName            String      @db.VarChar(100)
+  agencyName          String      @db.VarChar(100)
+  address             String      @db.VarChar(100)
+  email               String      @unique(map: "email") @db.VarChar(100)
+  password            String      @db.VarChar(255)
+  role                users_role? @default(user)
+  token               String?     @db.VarChar(512)
+  resetTokenExpiry    DateTime?   @db.DateTime(0)
+  lastLogin           DateTime?   @db.DateTime(0)
+  failedLoginAttempts Int         @default(0)
+  lockedUntil         DateTime?   @db.DateTime(0)
+  createdAt           DateTime?   @default(now()) @db.DateTime(0)
+  updatedAt           DateTime?   @default(now()) @db.DateTime(0)
+  phoneNumber         String      @db.Char(20)
+  booking             booking[]
+}
+
+enum flight_details_Trip_Type {
+  OneWay
+  RoundTrip
+}
+
+enum users_role {
+  user
+  admin
+  superadmin
+}
+
+enum flight_details_Flight_Type {
+  Domestic
+  International
+}
+
+enum flight_details_Chk_Student {
+  Yes
+  No
+}
+
+enum flight_details_Refund_Status {
+  Refundable
+  NonRefundable
+}
