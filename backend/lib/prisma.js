@@ -21,10 +21,9 @@ const adapter = new PrismaMariaDb({
   allowPublicKeyRetrieval: true, // Solves RSA public key error
   connectTimeout: 10000,         // 10 seconds to connect (remote can be slower)[citation:5]
   acquireTimeout: 30000,         // 30 seconds to get a connection from pool
-  connectionLimit: 10,           // Adjust based on your deployment needs
-  idleTimeout: 60000,            // 1 minute idle timeout
-  ssl: { rejectUnauthorized: false } // Required if your DB forces SSL connections
-});
+  connectionLimit: 2,           // Adjust based on your deployment needs
+  idleTimeout: 10000,            // 1 minute idle timeout
+ });
 
 // Use a global variable to prevent creating new instances during hot-reloads (Good practice for Node.js servers)
 let prisma;
